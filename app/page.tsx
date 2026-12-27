@@ -1,4 +1,4 @@
-import Orbits from './orbits'
+import Waves from './waves'
 import Skills from './skills'
 import Image from 'next/image'
 import { Download, Mail } from 'lucide-react'
@@ -10,6 +10,7 @@ const cv = '/AYMEN_JEBRANE_CV.pdf'
 export default function Portfolio() {
   return (
     <>
+      <Waves/>
       <header id="top">
         <nav className="wrap" aria-label="Main">
           <a className="brand" href="#top" aria-label="Aymen Jebrane home">
@@ -25,20 +26,17 @@ export default function Portfolio() {
         </nav>
       </header>
       <main>
-        <div className="heroStage">
-          <Orbits/>
-          <section className="hero wrap">
-            <h1 className="ts-title">
-              <span>Aymen</span> <Image src="/aymen.jpg" alt="" width={300} height={300} preload/> <span>Jebrane</span>
-            </h1>
-            <h2>Full-stack developer</h2>
-            <p>I build web apps with Java, Angular and React. At Simplon Maghreb, I’m the sole developer on a recruitment platform.</p>
-            <div className="actions">
-              <a className="ts-button" href="#projects"><span>View my work</span></a>
-              <a href={'mailto:' + email}><Mail size={18}/> Email me</a>
-            </div>
-          </section>
-        </div>
+        <section className="hero wrap">
+          <h1 className="ts-title">
+            <span>Aymen</span> <Image src="/aymen.jpg" alt="" width={300} height={300} preload/> <span>Jebrane</span>
+          </h1>
+          <h2>Full-stack developer</h2>
+          <p>I build web apps with Java, Angular and React. At Simplon Maghreb, I’m the sole developer on a recruitment platform.</p>
+          <div className="actions">
+            <a className="ts-button" href="#projects"><span>View my work</span></a>
+            <a href={'mailto:' + email}><Mail size={18}/> Email me</a>
+          </div>
+        </section>
         <Projects/>
         <section className="wrap split" id="experience">
           <div className="career">
@@ -101,3 +99,8 @@ export default function Portfolio() {
     </>
   )
 }
+
+
+
+
+
