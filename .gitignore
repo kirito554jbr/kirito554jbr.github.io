@@ -1,0 +1,12 @@
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+.env*
+.agents/
+.taste-skill/
+AGENTS.md
+CLAUDE.md
+app/knot.png
+public/hero-sculpture.webp
+out/
