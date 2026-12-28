@@ -1,4 +1,5 @@
 'use client'
+import { useLanguage } from './language'
 
 import { useRef, useState } from 'react'
 import { Bookmark, Boxes, BriefcaseBusiness, CalendarDays, CodeXml, Glasses, GraduationCap, ShoppingBag } from 'lucide-react'
@@ -15,19 +16,20 @@ const days = [
 ]
 
 function Campus() {
+  const { t } = useLanguage()
   const [day, setDay] = useState(0)
   const [, morning, room, afternoon, lab] = days[day]
   return (
     <div className="preview campus">
       <div className="panel">
-        <div className="panelTitle"><CalendarDays/>My timetable<small>Sample week</small></div>
+        <div className="panelTitle"><CalendarDays/>{t("My timetable")}<small>{t("Sample week")}</small></div>
         <div className="week">{days.map(([name], index) =>
-          <button key={name} aria-pressed={index === day} onClick={() => setDay(index)}>{name}</button>
+          <button key={name} aria-pressed={index === day} onClick={() => setDay(index)}>{t(name)}</button>
         )}</div>
         <div aria-live="polite">
           <div key={day} className="classes">
-            <div><time>09:00</time><b>{morning}</b>{room}</div>
-            <div><time>14:00</time><b>{afternoon}</b>{lab}</div>
+            <div><time>09:00</time><b>{t(morning)}</b>{t(room)}</div>
+            <div><time>14:00</time><b>{t(afternoon)}</b>{t(lab)}</div>
           </div>
         </div>
       </div>
@@ -38,16 +40,17 @@ function Campus() {
 const jobs = ['Angular developer', 'Java engineer', 'Full-stack developer']
 
 function Jobs() {
+  const { t, fr } = useLanguage()
   const [saved, setSaved] = useState<string[]>([])
   return (
     <div className="preview jobs">
       <div className="panel">
-        <div className="panelTitle"><BriefcaseBusiness/>Sample jobs<small aria-live="polite">{saved.length} saved</small></div>
+        <div className="panelTitle"><BriefcaseBusiness/>{t("Sample jobs")}<small aria-live="polite">{fr ? 'Favoris · ' + saved.length : saved.length + ' saved'}</small></div>
         {jobs.map(job => {
           const selected = saved.includes(job)
-          return <button key={job} aria-pressed={selected} aria-label={'Save ' + job}
+          return <button key={job} aria-pressed={selected} aria-label={t('Save ') + t(job)}
             onClick={() => setSaved(selected ? saved.filter(item => item !== job) : [...saved, job])}>
-            {job}<Bookmark size={19} fill={selected ? 'currentColor' : 'none'}/>
+            {t(job)}<Bookmark size={19} fill={selected ? 'currentColor' : 'none'}/>
           </button>
         })}
       </div>
@@ -56,17 +59,18 @@ function Jobs() {
 }
 
 function Optician() {
+  const { t } = useLanguage()
   const [slot, setSlot] = useState('')
   return (
     <div className="preview optical">
       <div className="panel">
-        <div className="panelTitle"><Glasses/>Eye appointment<small>Sample slots</small></div>
+        <div className="panelTitle"><Glasses/>{t("Eye appointment")}<small>{t("Sample slots")}</small></div>
         <div className="slots">
           {['09:30', '11:00', '14:30', '16:00'].map(time =>
             <button key={time} aria-pressed={slot === time} onClick={() => setSlot(time)}>{time}</button>
           )}
         </div>
-        <output aria-live="polite">{slot ? 'Selected time · ' + slot : 'Choose an appointment time'}</output>
+        <output aria-live="polite">{slot ? t('Selected time · ') + slot : t('Choose an appointment time')}</output>
       </div>
     </div>
   )
@@ -106,16 +110,17 @@ const projects = [
 ]
 
 export default function Projects() {
+  const { t } = useLanguage()
   const [active, setActive] = useState(0)
   const tabs = useRef<HTMLDivElement>(null)
   return (
     <section id="projects" className="wrap work">
       <div className="workHeading">
-        <h2 className="ts-title">Selected projects</h2>
-        <a href={github + '?tab=repositories'}>All repositories</a>
+        <h2 className="ts-title">{t("Selected projects")}</h2>
+        <a href={github + '?tab=repositories'}>{t("All repositories")}</a>
       </div>
       <div className="showcase">
-        <div className="projectList" ref={tabs} role="tablist" aria-label="Projects" aria-orientation="vertical">
+        <div className="projectList" ref={tabs} role="tablist" aria-label={t("Projects")} aria-orientation="vertical">
           {projects.map(({name, icon: Icon, stack}, index) => (
             <button key={name} role="tab" id={'tab-' + index} aria-selected={index === active}
               aria-controls={'project-' + index} tabIndex={index === active ? 0 : -1}
@@ -141,11 +146,11 @@ export default function Projects() {
           <article role="tabpanel" id={'project-' + index} aria-labelledby={'tab-' + index}
             key={name} hidden={index !== active}>
             <Sample/>
-            <p>{description}</p>
+            <p>{t(description)}</p>
             <div className="sources">
               {Object.entries(sources).map(([label, repo]) =>
                 <a href={github + '/' + repo} key={repo} target="_blank" rel="noopener noreferrer">
-                  <CodeXml size={18} aria-hidden/>{label}
+                  <CodeXml size={18} aria-hidden/>{t(label)}
                 </a>
               )}
             </div>

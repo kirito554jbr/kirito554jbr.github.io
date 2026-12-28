@@ -1,9 +1,11 @@
 'use client'
+import { useLanguage } from './language'
 
 import { Pause, Play } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 export default function Waves() {
+  const { t } = useLanguage()
   const canvas = useRef<HTMLCanvasElement>(null)
   const [paused, setPaused] = useState(true)
   const clock = useRef(0)
@@ -106,7 +108,7 @@ export default function Waves() {
     }
   }, [paused])
 
-  const label = paused ? 'Play background animation' : 'Pause background animation'
+  const label = t(paused ? 'Play background animation' : 'Pause background animation')
   return (
     <>
       <canvas ref={canvas} className="waves" aria-hidden="true"/>
