@@ -68,7 +68,7 @@ export default function Portfolio() {
             <article>
               <small>{t("2024 to present")}</small>
               <h3>YouCode, UM6P</h3>
-              <p>{t("At the Youssoufia campus, I turn project briefs into full-stack web applications with Java and Angular. I research solutions independently, build features with teammates and refine my code after project reviews.")}</p>
+              <p>{t("At the Youssoufia campus, I turn project briefs into full-stack web applications with Java and Angular, and more. I research solutions independently, build features with teammates and refine my code after project reviews.")}</p>
             </article>
             <article>
               <small>{t("2023 to 2024")}</small>
