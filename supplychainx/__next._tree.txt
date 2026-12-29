@@ -1,0 +1,4 @@
+:HL["/_next/static/css/c62f057e43f7dd7b.css","style"]
+:HL["/_next/static/css/92da97df0dda6d3c.css","style"]
+:HL["/_next/static/css/ea2d0c8fb6277b8b.css","style"]
+0:{"tree":{"name":"","param":null,"prefetchHints":4176,"slots":{"children":{"name":"supplychainx","param":null,"prefetchHints":4192,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":4256,"slots":null}}}}},"staleTime":300,"buildId":"csp36R97q4KRSDbF93Si8"}
