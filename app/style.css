@@ -458,3 +458,11 @@ footer { padding-right:58px }
   .node { animation:enter .35s .15s both }
   .circuit h3 { animation:enter .25s both }
 }
+.sources .demoLink {
+  background:var(--mint);
+  color:var(--ink);
+  padding:10px 21px;
+  border-radius:28px;
+  font-weight:650;
+}
+.sources .demoLink:hover { background:white; text-decoration:none }

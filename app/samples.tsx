@@ -4,9 +4,7 @@ import { useLanguage } from './language'
 import { useState } from 'react'
 import { Boxes, Minus, Plus, ShoppingBag } from 'lucide-react'
 
-const stock = [
-  ['Cable reels', 126], ['Steel brackets', 8], ['Copper tubing', 54], ['Safety gloves', 6],
-] as const
+import { materials } from './supplychainx/materials'
 
 export function Inventory() {
   const { t } = useLanguage()
@@ -21,9 +19,9 @@ export function Inventory() {
         </div>
         <table>
           <thead><tr><th>{t("Product")}</th><th>{t("Units")}</th><th>{t("Status")}</th></tr></thead>
-          <tbody key={String(low)}>{stock.filter(([, count]) => !low || count < 10).map(([item, count]) => (
-            <tr key={item}><td>{t(item)}</td><td>{count}</td>
-              <td className={count < 10 ? 'low' : 'good'}>{t(count < 10 ? 'Low' : 'In stock')}</td>
+          <tbody key={String(low)}>{materials.filter(m => !low || m.stock <= m.minimum).map(({name: item, stock: count, minimum, unit}) => (
+            <tr key={item}><td>{t(item)}</td><td>{count}{unit}</td>
+              <td className={count <= minimum ? 'low' : 'good'}>{t(count <= minimum ? 'Low' : 'In stock')}</td>
             </tr>
           ))}</tbody>
         </table>

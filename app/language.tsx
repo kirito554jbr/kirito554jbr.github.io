@@ -27,7 +27,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     document.documentElement.lang = language
-    document.title = language === 'fr'
+    document.title = location.pathname.startsWith('/supplychainx/') ? 'SupplyChainX | Aymen Jebrane' : language === 'fr'
       ? 'Aymen Jebrane | Développeur full-stack'
       : 'Aymen Jebrane | Full-Stack Developer'
   }, [language])

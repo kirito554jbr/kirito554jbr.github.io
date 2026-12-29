@@ -78,16 +78,16 @@ function Optician() {
 
 const projects = [
   {
-    name: 'SmartCompus', icon: GraduationCap, sample: Campus,
-    stack: 'Angular · Spring Boot · MySQL',
-    description: 'I built a campus management app that connects timetables, room assignments and attendance records for students and teachers.',
-    sources: { 'Front end': 'SmartCompus-FrontEnd', 'Back end': 'SmartCompus' },
-  },
-  {
     name: 'SupplyChainX', icon: Boxes, sample: Inventory,
     stack: 'Angular · Java · Spring Boot · Docker',
     description: 'I connected purchasing, production and delivery in one app so teams can track raw materials from supplier orders to finished products.',
     sources: { 'Front end': 'supplyChainX-frontEnd', 'Back end': 'SupplyChainX' },
+  },
+  {
+    name: 'SmartCompus', icon: GraduationCap, sample: Campus,
+    stack: 'Angular · Spring Boot · MySQL',
+    description: 'I built a campus management app that connects timetables, room assignments and attendance records for students and teachers.',
+    sources: { 'Front end': 'SmartCompus-FrontEnd', 'Back end': 'SmartCompus' },
   },
   {
     name: 'JobFinder', icon: BriefcaseBusiness, sample: Jobs,
@@ -148,6 +148,7 @@ export default function Projects() {
             <Sample/>
             <p>{t(description)}</p>
             <div className="sources">
+              {name === 'SupplyChainX' && <a className="demoLink" href="/supplychainx/">{t("Try the demo")}</a>}
               {Object.entries(sources).map(([label, repo]) =>
                 <a href={github + '/' + repo} key={repo} target="_blank" rel="noopener noreferrer">
                   <CodeXml size={18} aria-hidden/>{t(label)}

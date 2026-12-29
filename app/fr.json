@@ -100,5 +100,10 @@
   "Product catalog": "Catalogue produits",
   "I build the recruitment interface in React and use Prisma to connect the NestJS API to PostgreSQL.": "Je développe l’interface de recrutement avec React et je relie l’API NestJS à PostgreSQL avec Prisma.",
   "I connected the Angular timetable to a Spring Boot API that manages courses, teachers and rooms.": "J’ai relié l’emploi du temps Angular à une API Spring Boot qui gère les cours, les enseignants et les salles.",
-  "I used Laravel to manage products and orders and integrated Stripe for checkout.": "J’ai utilisé Laravel pour gérer les produits et les commandes, puis intégré Stripe pour le paiement."
+  "I used Laravel to manage products and orders and integrated Stripe for checkout.": "J’ai utilisé Laravel pour gérer les produits et les commandes, puis intégré Stripe pour le paiement.",
+  "Try the demo": "Tester la démo",
+  "Steel tube": "Tube en acier",
+  "Wheel": "Roue",
+  "Brake kit": "Kit de freinage",
+  "Saddle": "Selle"
 }
