@@ -6,6 +6,7 @@ import Image from 'next/image'
 import { Download, Mail } from 'lucide-react'
 import Menu from './menu'
 import Projects from './projects'
+import Journey from './journey'
 
 const email = 'aymen.jerbane05@gmail.com'
 const cv = '/AYMEN_JEBRANE_CV.pdf'
@@ -41,6 +42,7 @@ export default function Portfolio() {
             <a href={'mailto:' + email}><Mail size={18}/> {t("Email me")}</a>
           </div>
         </section>
+        <Journey/>
         <Projects/>
         <section className="wrap split" id="experience">
           <div className="career">
@@ -103,8 +105,3 @@ export default function Portfolio() {
     </>
   )
 }
-
-
-
-
-

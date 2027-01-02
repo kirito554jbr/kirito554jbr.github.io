@@ -1,0 +1,76 @@
+.journey {
+  --travel:clamp(310px,62svh,640px);
+  margin-bottom:clamp(55px,8vw,105px);
+}
+.journeyStage {
+  position:sticky;
+  top:max(12px,calc(50svh - 228px));
+  padding-block:32px 8px;
+}
+.schools,.schools button,.journeyBody,.answer,.adjust,.revealCode {
+  display:flex;
+  align-items:center;
+}
+.schools { gap:20px }
+.schools button,.revealCode {
+  gap:10px;
+  min-height:44px;
+  padding:0;
+  font-weight:600;
+  color:var(--muted);
+}
+.schools button[aria-pressed=true],.schools button:hover,.revealCode { color:var(--mint) }
+.track { height:2px; flex:1; background:#34413a }
+.track i { display:block; height:100%; background:var(--mint); transform-origin:left }
+.journeyBody {
+  min-height:360px;
+  display:grid;
+  grid-template-columns:42% 52%;
+  gap:6%;
+  padding:32px 0;
+}
+.narrative small { color:var(--mint) }
+.narrative h2.ts-title { font-size:clamp(40px,5.1vw,77px); margin:18px 0; text-wrap:balance }
+.narrative p { max-width:43ch; color:#ccd4cf; font-size:clamp(16px,1.3vw,19px) }
+.signal {
+  background:linear-gradient(120deg,#1c3028f5,#111d19fa);
+  border:1px solid #3d554a;
+  border-radius:22px;
+  padding:clamp(20px,3vw,40px);
+}
+.signal small { color:#becbc4 }
+.brief { margin-top:10px; font-size:clamp(20px,2vw,29px); line-height:1.25; letter-spacing:-.03em; text-wrap:balance }
+.brief b { color:var(--mint); white-space:nowrap }
+.voice { height:135px; display:flex; align-items:center; justify-content:space-between; margin:12px 0; position:relative }
+.voice i { width:.62%; background:var(--mint); border-radius:4px }
+.voice svg { position:absolute; top:0; width:7%; height:21%; color:var(--mint) }
+.answer { justify-content:space-between; gap:8px; color:var(--mint) }
+.adjust { gap:10px }
+.adjust button { display:grid; place-items:center; width:44px; height:44px; background:#233c31; border-radius:50% }
+.adjust button:disabled { opacity:.38; cursor:default }
+.adjust button:hover:not(:disabled) { background:#345c4a }
+.revealCode:hover,.journeyFoot a { text-decoration:underline; text-underline-offset:5px }
+.journeyFoot { min-height:48px; text-align:right; color:var(--mint) }
+@media(max-width:800px) {
+  .journeyStage { top:max(4px,calc(50svh - 306px)); padding-top:8px }
+  .journeyBody { grid-template-columns:1fr; gap:16px; padding:12px 0 16px }
+  .narrative h2.ts-title { font-size:clamp(34px,8.6vw,48px); margin:10px 0 }
+  .narrative p { font-size:15px }
+  .signal { padding:16px }
+  .signal small { font-size:12px }
+  .voice { height:88px; margin:8px 0 }
+  .schools { gap:10px; font-size:14px }
+  .adjust { gap:4px }
+  .answer,.revealCode,.journeyFoot { font-size:14px }
+  .journeyFoot { text-align:center }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .narrative,.answer { animation:enter .35s both }
+  .voice i { transition:background-color .25s }
+}
+@media(prefers-reduced-motion:reduce), (max-height:610px) {
+  .journey { --travel:0px }
+  .journeyStage { position:relative; top:0 }
+}
+
+.journey::after { content:""; display:block; height:var(--travel) }
