@@ -75,7 +75,7 @@ export default function Portfolio() {
             <article>
               <small>{t("2023 to 2024")}</small>
               <h3>ACT School</h3>
-              <p>{t("Communication and teamwork training.")}</p>
+              <p>{t("Theatre, public speaking and group activities focused on listening and teamwork.")}</p>
             </article>
             <article>
               <small>{t("2022 to 2023")}</small>
