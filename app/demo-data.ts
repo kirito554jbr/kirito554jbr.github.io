@@ -2,6 +2,8 @@ export const demos = [
   { name: 'SupplyChainX', path: '/supplychainx/' },
   { name: 'SmartCompus', path: '/smartcompus/' },
   { name: 'JobFinder', path: '/jobfinder/' },
+  { name: 'L’Opticien Créateur', path: '/opticien/' },
+  { name: 'YouShop', path: '/youshop/' },
 ] as const
 
 export const days = [

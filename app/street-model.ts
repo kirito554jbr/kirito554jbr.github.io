@@ -27,9 +27,46 @@ const width = 2172,
   ground = 590,
   door = 205
 const buildings = [
-  { x: door, half: 75, height: 148, eye: 71, accent: '#bcf5c0' },
-  { x: 647, half: 30, height: 88, eye: 46, accent: '#ffda95' },
-  { x: 1139, half: 37, height: 121, eye: 59, accent: '#81e5eb' },
+  {
+    x: door,
+    half: 75,
+    height: 148,
+    eye: 71,
+    accent: '#bcf5c0',
+    icon: 'M256 27 L297 48 V94 L256 117 L215 94 V48 Z M215 48 L256 71 L297 48 M256 71 V117 M236 38 L277 60',
+  },
+  {
+    x: 647,
+    half: 30,
+    height: 88,
+    eye: 46,
+    accent: '#ffda95',
+    icon: 'M190 60 L256 29 L322 60 L256 90 Z M212 72 V97 Q256 130 300 97 V72 M322 60 V105',
+  },
+  {
+    x: 1139,
+    half: 37,
+    height: 121,
+    eye: 59,
+    accent: '#81e5eb',
+    icon: 'M207 50 H305 V116 H207 Z M238 50 V33 H274 V50 M207 73 L241 84 H271 L305 73 M249 77 H263 V91 H249 Z',
+  },
+  {
+    x: 1643,
+    half: 26,
+    height: 104,
+    eye: 52,
+    accent: '#ffa2da',
+    icon: 'M186 61 Q186 47 211 47 H230 Q250 47 247 67 L243 86 Q238 106 215 103 Q192 103 188 82 Z M265 67 Q262 47 282 47 H301 Q326 47 326 61 L324 82 Q320 103 297 103 Q274 106 269 86 Z M247 67 Q256 60 265 67',
+  },
+  {
+    x: 1897,
+    half: 30,
+    height: 119,
+    eye: 59,
+    accent: '#ffca7b',
+    icon: 'M214 52 H298 L306 121 H206 Z M234 71 V48 Q234 25 256 25 Q278 25 278 48 V71',
+  },
 ]
 type Rect = [number, number, number, number]
 type Point = [number, number, number]
@@ -112,7 +149,7 @@ function build(scene: Scene, atlas: Texture) {
   const edge = (depth: number, x: number) => x + ((530 - x) * depth) / 1100
   for (let z = 0; z < 800; z += 24) {
     const next = z + 24
-    for (let x = -1500; x < 2300; x += 120) {
+    for (let x = -1500; x < 4700; x += 120) {
       face(
         [edge(z, x), 0, z],
         [edge(z, x + 120), 0, z],
@@ -208,16 +245,23 @@ function build(scene: Scene, atlas: Texture) {
   }
   wall(394, 0, 420, ground)
   wall(882, 0, 930, ground)
-  wall(1330, 0, width, ground)
+  wall(1330, 0, 1400, ground)
+  wall(1728, 0, 1812, ground)
+  wall(2152, 0, width, ground)
+  // Continue the street past the right edge for wide camera angles.
+  face([width, ground, 0], [width + 1620, ground, 0], [width + 1620, 0, 0], [width, 0, 0], [925, 0, 2545, ground])
   const stone: Rect = [586, 187, 597, 275]
   const steel: Rect = [958, 173, 966, 270]
-  for (const index of [1, 2]) {
+  for (const index of [1, 2, 3, 4]) {
     const campus = index === 1
     const { x, half, height: h } = buildings[index]
-    const l = campus ? 420 : 930,
-      r = campus ? 882 : 1330
-    const material = campus ? stone : steel
-    const roof = campus ? 286 : 118
+    const [l, r, roof] = [
+      [420, 882, 286],
+      [930, 1330, 118],
+      [1400, 1728, 366],
+      [1812, 2152, 298],
+    ][index - 1]
+    const material: Finish = [stone, steel, '#8d4c59', '#aa6933'][index - 1] as Finish
     wall(l, 0, r, roof)
     facade(l, roof, r, ground - h, 10, 0, material)
     facade(l, ground - h, x - half, ground, 10, 0, material)
@@ -225,6 +269,79 @@ function build(scene: Scene, atlas: Texture) {
     for (const side of [-1, 1]) {
       const jamb = side < 0 ? x - half - 5 : x + half
       box(jamb, 0, 4, 5, h, 18, material)
+    }
+    if (index >= 3) {
+      const optics = index === 3
+      const trim = optics ? '#d29583' : '#d19145'
+      const wood = optics ? '#542e3e' : '#6b3821'
+      const light = optics ? '#ffc3da' : '#ffe39b'
+      if (optics) {
+        // Recessed window, illuminated frame display and projecting neon sign.
+        facade(1473, 378, 1648, 439, 14, 13, wood)
+        facade(1447, 465, 1590, 557, 8, 7, wood)
+        for (const y of [497, 518, 535, 555]) box(1447, ground - y, 10, 144, 2, 9, trim)
+        for (const pot of [1411, 1697]) facade(pot, 560, pot + 30, 589, 17, 19, wood)
+      } else {
+        // Sloped canvas canopy and the timber produce stands.
+        face([1842, 183, 1], [2134, 183, 1], [2149, 148, 46], [1842, 148, 46], [1842, 407, 2150, 443])
+        facade(1842, 442, 2150, 459, 6, 46, wood)
+        for (const bin of [1945, 1993, 2041, 2089]) facade(bin, 545, bin + 45, 588, 31, 23, wood)
+        for (const lantern of [1826, 2114]) facade(lantern, 470, lantern + 23, 503, 12, 14, wood)
+      }
+      box(x - 118, -5, 0, 236, 5, 492, optics ? '#4c3542' : '#b27c4d')
+      box(x - 118, 0, -481, 236, 158, 8, wood)
+      box(x - 118, 151, -8, 236, 7, 477, wood)
+      box(x - 74, buildings[index].eye - 38, -475, 148, 76, 6, trim)
+      for (const side of [-1, 1]) {
+        box(x + side * 114 - 3, 0, -10, 6, 152, 470, wood)
+        box(x + side * 40, 0, -1, 2, 0.42, 460, trim)
+        box(x + side * 82, 0, -469, 3, 138, 4, light)
+      }
+      for (let i = 0; i < 6; i++) {
+        const z = -23 - 75 * i
+        box(x - 115, 0, z, 230, 0.2, 1, wood)
+        box(x - 115, 143, z, 230, 8, 8, trim)
+        box(x - 1, 119, z, 2, 24, 2, wood)
+        box(x - 10, 111, z + 8, 20, 10, 18, light)
+        box(x - 12, 121, z + 9, 24, 4, 20, trim)
+        for (const side of [-1, 1]) {
+          const cx = x + side * 81
+          if (optics) {
+            // Each display has its own backlight and pairs of miniature frames.
+            box(cx - 26, 0, z, 52, 29, 42, '#8c5160')
+            box(cx - 25, 29, z - 19, 50, 85, 3, '#f4cdba')
+            for (const edge of [-27, 24]) box(cx + edge, 29, z, 3, 88, 22, trim)
+            for (let row = 0; row < 4; row++) {
+              const y = 30 + row * 21
+              box(cx - 27, y, z, 54, 2, 22, wood)
+              const color = ['#3a2038', '#80503a', '#244b55'][(row + i) % 3]
+              for (const lens of [-10, 10]) {
+                box(cx + lens - 8, y + 5, z - 3, 16, 2, 3, color)
+                box(cx + lens - 8, y + 15, z - 3, 16, 2, 3, color)
+                for (const rim of [-8, 6]) box(cx + lens + rim, y + 6, z - 3, 2, 10, 3, color)
+              }
+              box(cx - 3, y + 12, z - 3, 6, 2, 3, color)
+            }
+            box(cx - 27, 115, z + 1, 54, 3, 23, light)
+          } else {
+            // Three tiers of stocked market crates with brass rails.
+            for (let row = 0; row < 3; row++) {
+              const y = 8 + row * 31
+              box(cx - 28, y, z, 56, 15, 49, wood)
+              box(cx - 28, y + 11, z + 1, 56, 3, 49, trim)
+              box(cx - 8, y + 2, z + 1, 16, 7, 2, '#ffe6b0')
+              const color = ['#d43f39', '#f09c24', '#8db544', '#db6334'][(row + i + (side === 1 ? 2 : 0)) % 4]
+              for (let k = 0; k < 5; k++) {
+                box(cx - 25 + k * 10, y + 15, z - 4, 9, 8, 12, color)
+                if (k < 4) box(cx - 20 + k * 10, y + 23, z - 10, 9, 7, 10, color)
+              }
+            }
+            for (const post of [-29, 26]) box(cx + post, 0, z + 1, 3, 103, 5, trim)
+            for (let j = 0; j < 6; j++) box(cx - 30 + j * 10, 104, z + 6, 10, 8, 40, j % 2 ? '#ffe9bb' : '#d86629')
+          }
+        }
+      }
+      continue
     }
     if (campus) {
       facade(584, 135, 701, 398, 28, 20, stone)
@@ -346,19 +463,11 @@ function fitOut(scene: Scene, atlas: Texture) {
       ctx.scale(1, 2)
       ctx.fillStyle = accent
       ctx.textAlign = 'center'
-      ctx.font = 'bold 59px sans-serif'
-      ctx.fillText(demos[index].name, 256, 184)
+      ctx.font = index === 3 ? 'bold 44px sans-serif' : 'bold 59px sans-serif'
+      ctx.fillText(demos[index].name, 256, 184, 468)
       ctx.lineWidth = 5
       ctx.strokeStyle = accent
-      ctx.stroke(
-        new Path2D(
-          index === 1
-            ? 'M190 60 L256 29 L322 60 L256 90 Z M212 72 V97 Q256 130 300 97 V72 M322 60 V105'
-            : index === 2
-              ? 'M207 50 H305 V116 H207 Z M238 50 V33 H274 V50 M207 73 L241 84 H271 L305 73 M249 77 H263 V91 H249 Z'
-              : 'M256 27 L297 48 V94 L256 117 L215 94 V48 Z M215 48 L256 71 L297 48 M256 71 V117 M236 38 L277 60',
-        ),
-      )
+      ctx.stroke(new Path2D(buildings[index].icon))
     })
     const screen = new Mesh(new PlaneGeometry(142, 70), new MeshBasicMaterial({ map: sign }))
     screen.position.set(x, eye, -473)
@@ -366,7 +475,7 @@ function fitOut(scene: Scene, atlas: Texture) {
     return (amount: number) => {
       leaves.forEach((leaf, i) => {
         const side = i ? 1 : -1
-        if (index === 1) leaf.rotation.y = (-side * amount * Math.PI) / 2
+        if (index === 1 || index === 4) leaf.rotation.y = (-side * amount * Math.PI) / 2
         else leaf.position.x = x + side * half * (1 + amount)
       })
     }
@@ -392,9 +501,13 @@ function fitOut(scene: Scene, atlas: Texture) {
     lamp(205, 170, -20 - i * 79, 197, 78, '#ffce84', 0.46)
     lamp(205, 1, -32 - i * 79, 185, 28, '#ffcc71', 0.22)
   }
+  for (const x of [1516, 1606]) lamp(x, 182, 19, 147, 81, '#ff4bd9', 0.35)
+  for (const x of [1837, 2125]) lamp(x, 101, 17, 72, 86, '#ffd96c', 0.5)
   for (const x of [477, 559, 647, 732, 818]) lamp(x, 111, 27, 65, 81, '#ffb249', 0.5)
   for (const x of [1077, 1201]) lamp(x, 108, 24, 70, 85, '#98ffdb', 0.5)
   for (let i = 0; i < 6; i++) {
+    lamp(1643, 110, -11 - i * 75, 115, 86, '#ff9ec5', 0.46)
+    lamp(1897, 110, -11 - i * 75, 116, 85, '#ffbc54', 0.48)
     lamp(647, 118, -18 - i * 75, 80, 90, '#ffb054', 0.54)
     lamp(1139, 143, -18 - i * 75, 154, 60, '#77d9ff', 0.37)
     for (const side of [-1, 1]) lamp(1139 + side * 96, 60, -36 - i * 75, 68, 46, '#79f4fa', 0.22)
@@ -500,10 +613,10 @@ export function createStreet(image: HTMLImageElement) {
     renderer.render(scene, camera)
   }
 
-  // Expand from the exact on-page framing, then dolly down the warehouse aisle.
+  // Expand from the exact on-page framing, then dolly through the chosen entrance.
   function enter(index: number, rect: DOMRect, clip: DOMRect, finish: () => void) {
     const { x: target, eye, height: opening } = buildings[index]
-    const angle = [297, 206, -234][index]
+    const angle = [297, 206, -234, 174, -195][index]
     const w = innerWidth,
       h = innerHeight,
       scale = rect.width / width
@@ -527,7 +640,14 @@ export function createStreet(image: HTMLImageElement) {
       camera.rotation.y = Math.atan2(x - target, Math.max(100, z)) * approach
       const framedFov = (2 * Math.atan(Math.max(0.47, (0.51 * h) / w)) * 180) / Math.PI
       camera.fov = mix(initialFov, framedFov, approach) - 5 * inside
-      camera.setViewOffset(w, h, offsetX * scale * (1 - approach), offsetY * scale * (1 - approach), w, h)
+      // Keep distant doors in frame even when the street is panned on a phone.
+      let shift = offsetX * scale * (1 - approach)
+      if (index >= 3 && approach < 1) {
+        const focal = h / (2 * Math.tan((camera.fov * Math.PI) / 360))
+        const yaw = Math.atan2(target - x, z) + camera.rotation.y
+        shift = focal * Math.tan(yaw) - (target - 530 - offsetX) * scale * (1 - approach)
+      }
+      camera.setViewOffset(w, h, shift, offsetY * scale * (1 - approach), w, h)
       const inset = [clip.top, w - clip.right, h - clip.bottom, clip.left].map(
         (n) => Math.max(0, n) * (1 - expand) + 'px',
       )
@@ -538,7 +658,9 @@ export function createStreet(image: HTMLImageElement) {
       const size = mix(105, Math.min(105, opening * 0.77), phase(t, 0, 1.07))
       walker.scale.setScalar(size)
       walker.position.set(
-        mix(target + ((530 - target) * 240) / 1100, target, phase(t, 0, 1.12)) +
+        (index >= 3
+          ? target + ((x - target) * Math.max(0, 240 - 485 * walk)) / Math.max(z, 1)
+          : mix(target + ((530 - target) * 240) / 1100, target, phase(t, 0, 1.12))) +
           (index ? 25 : 48) * phase(t, 1.45, 2.24),
         size / 2 + Math.abs(step) * 3,
         240 - 485 * walk,
