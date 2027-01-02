@@ -13,7 +13,7 @@ nav { height:94px; justify-content:space-between; position:relative }
 .menu button { display:none }
 .download,.actions a { gap:10px; border-radius:40px; font-weight:600; white-space:nowrap }
 .download { border:1px solid #68716c; padding:10px 20px; font-size:15px }
-.hero { text-align:center; padding:clamp(65px,9vh,130px) 0 clamp(86px,13vh,160px) }
+.hero { text-align:center; padding:clamp(65px,9vh,130px) 0 clamp(58px,8vh,100px) }
 h1,h2,h3,p,dl,dd { margin:0 }
 .hero h1 { display:flex; justify-content:center; align-items:center; gap:.18em; font-size:min(12.1vw,171px); line-height:1.05; white-space:nowrap }
 .hero h1 img { width:1.04em; height:1.04em; border-radius:50%; margin-top:-.12em; filter:grayscale(1) }
@@ -83,7 +83,7 @@ footer small { margin-right:auto; color:var(--muted) }
   .split { grid-template-columns:1fr; gap:26px }
   .preview { aspect-ratio:1.3; min-height:265px }
   .work { padding-bottom:64px }
-  .hero { padding:44px 0 76px }
+  .hero { padding:44px 0 54px }
   .hero h1 { display:grid; grid-template-columns:auto auto; font-size:13.5vw; gap:20px .18em }
   .hero h1 img { grid-row:1; grid-column:1/-1; justify-self:center; width:110px; height:110px; margin:0 }
   .hero h2 { margin-top:12px }

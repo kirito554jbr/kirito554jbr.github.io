@@ -3,6 +3,7 @@ import { useLanguage } from './language'
 
 import { useRef, useState } from 'react'
 import { Bookmark, Boxes, BriefcaseBusiness, CalendarDays, CodeXml, Glasses, GraduationCap, ShoppingBag } from 'lucide-react'
+import Street, { BrowseMode } from './street'
 import { Inventory, Store } from './samples'
 
 const github = 'https://github.com/kirito554jbr'
@@ -112,15 +113,18 @@ const projects = [
 export default function Projects() {
   const { t } = useLanguage()
   const [active, setActive] = useState(0)
+  const [street, setStreet] = useState(true)
   const tabs = useRef<HTMLDivElement>(null)
   return (
     <section id="projects" className="wrap work">
       <div className="workHeading">
         <h2 className="ts-title">{t("Selected projects")}</h2>
+        <BrowseMode street={street} change={setStreet}/>
         <a href={github + '?tab=repositories'}>{t("All repositories")}</a>
       </div>
-      <div className="showcase">
-        <div className="projectList" ref={tabs} role="tablist" aria-label={t("Projects")} aria-orientation="vertical">
+      {street && <Street names={projects.map(project => project.name)} active={active} select={setActive}/>}
+      <div className={street ? 'showcase streetView' : 'showcase'}>
+        {!street && <div className="projectList" ref={tabs} role="tablist" aria-label={t("Projects")} aria-orientation="vertical">
           {projects.map(({name, icon: Icon, stack}, index) => (
             <button key={name} role="tab" id={'tab-' + index} aria-selected={index === active}
               aria-controls={'project-' + index} tabIndex={index === active ? 0 : -1}
@@ -141,19 +145,22 @@ export default function Projects() {
               <span><b>{name}</b><small>{stack}</small></span>
             </button>
           ))}
-        </div>
-        {projects.map(({name, sample: Sample, description, sources}, index) => (
+        </div>}
+        {projects.map(({name, sample: Sample, description, sources, stack}, index) => (
           <article role="tabpanel" id={'project-' + index} aria-labelledby={'tab-' + index}
             key={name} hidden={index !== active}>
             <Sample/>
-            <p>{t(description)}</p>
-            <div className="sources">
-              {name === 'SupplyChainX' && <a className="demoLink" href="/supplychainx/">{t("Try the demo")}</a>}
-              {Object.entries(sources).map(([label, repo]) =>
-                <a href={github + '/' + repo} key={repo} target="_blank" rel="noopener noreferrer">
-                  <CodeXml size={18} aria-hidden/>{t(label)}
-                </a>
-              )}
+            <div className="projectCopy">
+              {street && <div aria-live="polite"><h3 className="ts-title">{name}</h3><small>{stack}</small></div>}
+              <p>{t(description)}</p>
+              <div className="sources">
+                {name === 'SupplyChainX' && <a className="demoLink" href="/supplychainx/">{t("Try the demo")}</a>}
+                {Object.entries(sources).map(([label, repo]) =>
+                  <a href={github + '/' + repo} key={repo} target="_blank" rel="noopener noreferrer">
+                    <CodeXml size={18} aria-hidden/>{t(label)}
+                  </a>
+                )}
+              </div>
             </div>
           </article>
         ))}
