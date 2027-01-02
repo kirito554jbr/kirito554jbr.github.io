@@ -114,6 +114,7 @@ export default function Projects() {
   const { t } = useLanguage()
   const [active, setActive] = useState(0)
   const [street, setStreet] = useState(true)
+  const enterWarehouse = useRef<(() => boolean) | null>(null)
   const tabs = useRef<HTMLDivElement>(null)
   return (
     <section id="projects" className="wrap work">
@@ -122,7 +123,7 @@ export default function Projects() {
         <BrowseMode street={street} change={setStreet}/>
         <a href={github + '?tab=repositories'}>{t("All repositories")}</a>
       </div>
-      {street && <Street names={projects.map(project => project.name)} active={active} select={setActive}/>}
+      {street && <Street names={projects.map(project => project.name)} active={active} select={setActive} enterWarehouse={enterWarehouse}/>}
       <div className={street ? 'showcase streetView' : 'showcase'}>
         {!street && <div className="projectList" ref={tabs} role="tablist" aria-label={t("Projects")} aria-orientation="vertical">
           {projects.map(({name, icon: Icon, stack}, index) => (
@@ -154,7 +155,10 @@ export default function Projects() {
               {street && <div aria-live="polite"><h3 className="ts-title">{name}</h3><small>{stack}</small></div>}
               <p>{t(description)}</p>
               <div className="sources">
-                {name === 'SupplyChainX' && <a className="demoLink" href="/supplychainx/">{t("Try the demo")}</a>}
+                {name === 'SupplyChainX' && <a className="demoLink" href="/supplychainx/" onClick={event => {
+                  if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.button !== 0) return
+                  if (enterWarehouse.current?.()) event.preventDefault()
+                }}>{t("Try the demo")}</a>}
                 {Object.entries(sources).map(([label, repo]) =>
                   <a href={github + '/' + repo} key={repo} target="_blank" rel="noopener noreferrer">
                     <CodeXml size={18} aria-hidden/>{t(label)}

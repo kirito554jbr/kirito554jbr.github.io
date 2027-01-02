@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 import Image from 'next/image'
 import { ChevronLeft, ChevronRight, List, Map } from 'lucide-react'
 import { useLanguage } from './language'
@@ -23,12 +23,107 @@ type StreetProps = {
   names: string[]
   active: number
   select: (index: number) => void
+  enterWarehouse: RefObject<(() => boolean) | null>
 }
 
-export default function Street({ names, active, select }: StreetProps) {
+export default function Street({ names, active, select, enterWarehouse }: StreetProps) {
   const { fr } = useLanguage()
   const viewport = useRef<HTMLDivElement>(null)
   const [left, setLeft] = useState(false)
+  const entrance = useRef<HTMLDialogElement>(null)
+  const illustration = useRef<HTMLImageElement>(null)
+
+  useEffect(() => {
+    const motion = matchMedia('(prefers-reduced-motion: reduce)')
+    const windowEl = viewport.current!
+    const image = illustration.current!
+    const dialog = entrance.current!
+    let disposed = false
+    let model: ReturnType<typeof import('./warehouse').createWarehouse> | undefined
+    let cancel: (() => void) | undefined
+    let timeout = 0
+    let pending = false
+    function reset() {
+      pending = false
+      cancel?.()
+      clearTimeout(timeout)
+      if (dialog.open) dialog.close()
+      if (!model || disposed || !cancel) return
+      cancel = undefined
+      const canvas = model.canvas
+      canvas.removeAttribute('style')
+      image.after(canvas)
+      model.rest()
+    }
+    function finish() {
+      pending = false
+      clearTimeout(timeout)
+      window.location.assign('/supplychainx/')
+    }
+    function start() {
+      if (motion.matches || !dialog.showModal || dialog.open) return false
+      // Give a cold cache a short head start, then let the visitor straight through.
+      if (!model) {
+        if (!pending) timeout = window.setTimeout(finish, 1600)
+        pending = true
+        return true
+      }
+      pending = false
+      clearTimeout(timeout)
+      const {canvas} = model
+      const bounds = windowEl.getBoundingClientRect()
+      if (bounds.top < 0 || bounds.bottom > innerHeight) {
+        windowEl.scrollIntoView({block:'center',behavior:'instant'})
+      }
+      windowEl.scrollTo({left:0,behavior:'instant'})
+      const clip = windowEl.getBoundingClientRect()
+      if (clip.width === 0) return false
+      dialog.append(canvas)
+      dialog.showModal()
+      timeout = window.setTimeout(finish, 4500)
+      cancel = model.enter(image.getBoundingClientRect(),clip,finish)
+      return true
+    }
+    async function load() {
+      enterWarehouse.current = start
+      try {
+        const [{ createWarehouse }] = await Promise.all([import('./warehouse'), image.decode()])
+        if (disposed) return
+        model = createWarehouse(image)
+        model.rest()
+        image.after(model.canvas)
+        model.canvas.addEventListener('webglcontextlost', () => {
+          enterWarehouse.current = null
+          if (dialog.open) finish()
+          model?.canvas.remove()
+        })
+      } catch {
+        // The original illustration and native demo link work without WebGL.
+        if (disposed) return
+        enterWarehouse.current = null
+        model?.dispose()
+        model = undefined
+      }
+      if (pending && (!model || !start())) finish()
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      observer.disconnect()
+      if (!disposed && !motion.matches) load()
+    },{rootMargin:'400px'})
+    observer.observe(windowEl)
+    dialog.addEventListener('cancel',reset)
+    window.addEventListener('pagehide',reset)
+    return () => {
+      disposed = true
+      observer.disconnect()
+      dialog.removeEventListener('cancel',reset)
+      window.removeEventListener('pagehide',reset)
+      enterWarehouse.current = null
+      reset()
+      model?.dispose()
+    }
+  }, [enterWarehouse])
 
   useEffect(() => {
     const scene = viewport.current!
@@ -52,7 +147,7 @@ export default function Street({ names, active, select }: StreetProps) {
     <div className="street">
       <div className="streetWindow" ref={viewport}>
         <div className="streetScene" role="tablist" aria-label={fr ? 'Rue des projets' : 'Project street'}>
-          <Image src="/project-street.webp" width={2172} height={724} alt="" draggable={false}/>
+          <Image ref={illustration} src="/project-street.webp" width={2172} height={724} alt="" draggable={false}/>
           {names.map((name, index) => (
             <button key={name} id={'tab-' + index} role="tab" aria-selected={index === active}
               aria-controls={'project-' + index} tabIndex={active === index ? 0 : -1}
@@ -75,6 +170,9 @@ export default function Street({ names, active, select }: StreetProps) {
           </div>
         </div>
       </div>
+      <dialog className="warehouseEntrance" ref={entrance} aria-label={fr ? 'Entrée de SupplyChainX' : 'Entering SupplyChainX'}>
+        <a href="/supplychainx/">{fr ? 'Passer' : 'Skip'} <ChevronRight size={16}/></a>
+      </dialog>
       <div className="streetGuide">
         <button aria-label={fr ? 'Projet précédent' : 'Previous project'} onClick={() => travel(active - 1)}><ChevronLeft/></button>
         <span>{fr ? 'Choisissez un bâtiment pour explorer un projet.' : 'Pick a building to explore a project.'}</span>
