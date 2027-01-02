@@ -1,3 +1,4 @@
+import { demos } from './demo-data'
 import {
   AdditiveBlending,
   BufferGeometry,
@@ -25,6 +26,11 @@ const width = 2172,
   height = 724,
   ground = 590,
   door = 205
+const buildings = [
+  { x: door, half: 75, height: 148, eye: 71, accent: '#bcf5c0' },
+  { x: 647, half: 30, height: 88, eye: 46, accent: '#ffda95' },
+  { x: 1139, half: 37, height: 121, eye: 59, accent: '#81e5eb' },
+]
 type Rect = [number, number, number, number]
 type Point = [number, number, number]
 type Finish = string | Rect
@@ -79,19 +85,30 @@ function build(scene: Scene, atlas: Texture) {
     const sky = (row: number) => (ground - row) * 1.18
     face([x, sky(y), z], [r, sky(y), z], [r, sky(b), z], [x, sky(b), z], source)
   }
-  street(357, 0, 2540, ground, [371, 0, width, ground])
+  street(357, 0, 411, ground, [365, 0, 395, ground])
+  face([356, 245, 0], [394, 245, 0], [394, 0, 0], [356, 0, 0], [356, 345, 394, 590])
   street(-85, 0, 357, 345, [0, 0, 357, 286])
   street(-85, 345, 38, ground, [0, 286, 30, ground])
-  street(-width, -height, width, 0, [-width, 50, width, 0])
+  // Extend the night sky above the illustrated street for tall viewports.
+  face([-width, 2000, -1], [width * 2, 2000, -1], [width * 2, ground, -1], [-width, ground, -1], '#031919')
+  for (let i = 1; i < 180; i++) {
+    const sx = ((i * 941) % 3000) - 500,
+      sy = ground + 5 + ((i * 177) % 700)
+    const size = 1 + (i % 3)
+    face([sx, sy, 0], [sx + size, sy, 0], [sx + size, sy - size, 0], [sx, sy - size, 0], i % 3 ? '#578983' : '#cceade')
+  }
   street(-width, 0, -85, ground, [width + 935, 0, 935, ground])
   for (const [x, r] of [
     [-width, 28],
-    [356, width],
+    [356, 400],
   ]) {
     face([x, 0, -245], [r, 0, -245], [r, 0, 0], [x, 0, 0], [x, 601, r, 611], 0.72)
   }
   // Tessellate the pavement to preserve the street's perspective at rest.
-  const row = (depth: number) => 598 + (107 * depth) / (1100 - depth)
+  const row = (depth: number) => {
+    const offset = (107 * depth) / (1100 - depth)
+    return offset < 125 ? 598 + offset : 723 - Math.min(82, (offset - 125) * 0.42)
+  }
   const edge = (depth: number, x: number) => x + ((530 - x) * depth) / 1100
   for (let z = 0; z < 800; z += 24) {
     const next = z + 24
@@ -183,6 +200,110 @@ function build(scene: Scene, atlas: Texture) {
   }
   box(128, 30, -477, 154, 82, 10, '#547368')
   box(131, 33, -475, 148, 76, 8, '#081e1c')
+
+  // Keep the architectural texture registered to street coordinates while the
+  // pilasters, balconies and door reveals project out from the two facades.
+  function wall(x: number, y: number, r: number, b: number) {
+    face([x, ground - y, 0], [r, ground - y, 0], [r, ground - b, 0], [x, ground - b, 0], [x, y, r, b])
+  }
+  wall(394, 0, 420, ground)
+  wall(882, 0, 930, ground)
+  wall(1330, 0, width, ground)
+  const stone: Rect = [586, 187, 597, 275]
+  const steel: Rect = [958, 173, 966, 270]
+  for (const index of [1, 2]) {
+    const campus = index === 1
+    const { x, half, height: h } = buildings[index]
+    const l = campus ? 420 : 930,
+      r = campus ? 882 : 1330
+    const material = campus ? stone : steel
+    const roof = campus ? 286 : 118
+    wall(l, 0, r, roof)
+    facade(l, roof, r, ground - h, 10, 0, material)
+    facade(l, ground - h, x - half, ground, 10, 0, material)
+    facade(x + half, ground - h, r, ground, 10, 0, material)
+    for (const side of [-1, 1]) {
+      const jamb = side < 0 ? x - half - 5 : x + half
+      box(jamb, 0, 4, 5, h, 18, material)
+    }
+    if (campus) {
+      facade(584, 135, 701, 398, 28, 20, stone)
+      facade(593, 168, 692, 268, 7, 25, '#ac7547')
+      facade(432, 397, 865, 416, 25, 23, stone)
+      for (const column of [431, 516, 601, 693, 777, 859]) {
+        facade(column - 7, 490, column + 7, 590, 23, 21, stone)
+        facade(column - 12, 490, column + 12, 508, 27, 25, stone)
+        facade(column - 11, 570, column + 11, 590, 27, 25, stone)
+      }
+      for (const pot of [454, 812]) facade(pot, 550, pot + 29, 587, 22, 23, '#8d4c2f')
+    } else {
+      for (const beam of [951, 1026, 1233, 1306]) facade(beam, 126, beam + 12, 589, 17, 15, steel)
+      for (const floor of [228, 308, 388]) facade(952, floor, 1318, floor + 8, 14, 13, steel)
+      facade(1076, 411, 1201, 442, 25, 22, steel)
+      for (const pot of [1054, 1191]) facade(pot, 561, pot + 34, 590, 21, 19, steel)
+    }
+
+    // A tiled academic hall and a glass-fronted office share a clear central aisle.
+    const wood = campus ? '#a76438' : '#23515a'
+    const trim = campus ? '#f6c477' : '#71cad1'
+    box(x - 146, -4, 0, 292, 4, 490, campus ? '#bc895e' : '#284045')
+    box(x - 146, 0, -480, 292, 160, 7, campus ? '#6a382b' : '#10262e')
+    box(x - 146, 158, -6, 292, 5, 480, campus ? '#603d31' : '#253844')
+    for (const side of [-1, 1]) {
+      box(x + side * 140 - 3, 0, -10, 6, 160, 476, campus ? '#c07d50' : '#123d47')
+      box(x + side * 37, 0, -5, 2, 0.45, 466, trim)
+      box(x + side * 78, 0, -465, 4, 120, 5, trim)
+    }
+    if (campus) box(x - 34, 0, -4, 68, 0.35, 475, '#993e32')
+    for (let i = 0; i < 6; i++) {
+      const z = -26 - i * 75
+      box(x - 140, 0.15, z, 280, 0.1, 1, campus ? '#794a39' : '#446069')
+      box(x - 140, 148, z, 280, 10, 8, wood)
+      if (campus) {
+        box(x - 1, 125, z, 2, 24, 2, '#8c542c')
+        box(x - 7, 110, z + 5, 14, 19, 12, '#ffe297')
+        for (const level of [108, 126]) box(x - 9, level, z + 7, 18, 4, 16, '#895129')
+        for (const side of [-1, 1]) {
+          const col = x + side * 65
+          box(col - 5, 0, z, 10, 148, 10, '#cb946b')
+          for (const level of [0, 111, 119]) box(col - 9, level, z + 4, 18, 8, 18, '#e8b886')
+          for (let step = 0; step < 6; step++) {
+            const w = 6 + step * 5
+            box(side < 0 ? col : col - w, 124 + step * 4, z, w, 4, 10, '#da9b66')
+          }
+          const shelf = x + side * 107 - 24
+          for (let y = 7; y < 115; y += 28) {
+            box(shelf, y, z, 48, 4, 14, wood)
+            for (let j = 0; j < 7; j++)
+              box(
+                shelf + 2 + j * 6,
+                y + 4,
+                z - 2,
+                5,
+                14 + ((j + i) % 8),
+                9,
+                ['#294c49', '#904134', '#edbb70', '#3e6663'][(i + j + y) % 4],
+              )
+          }
+        }
+      } else {
+        box(x - 38, 145, z, 76, 3, 9, '#b3f5fb')
+        for (const side of [-1, 1]) {
+          const desk = x + side * 96
+          box(desk - 34, 33, z, 68, 4, 38, '#986643')
+          for (const leg of [-30, 27]) box(desk + leg, 0, z - 2, 3, 33, 30, '#182529')
+          box(desk - 3, 37, z - 18, 6, 12, 4, '#11272f')
+          box(desk - 21, 46, z - 14, 42, 26, 5, '#0a171d')
+          box(desk - 19, 48, z - 13, 38, 22, 1, '#225670')
+          for (let j = 0; j < 4; j++)
+            box(desk - 15, 52 + j * 4, z - 12, 10 + ((i + j * 3) % 17), 1, 1, j % 2 ? '#85efe8' : '#ffca87')
+          box(desk - 12, 37, z - 2, 24, 1, 8, '#343a42')
+          box(x + side * 134, 28, z, 2, 104, 54, '#498894', [1130, 177, 1164, 224], 0.75)
+        }
+      }
+    }
+    box(x - 73, 16, -475, 146, 76, 6, wood)
+  }
   for (const { positions, colors, uv, textured } of batches) {
     const geometry = new BufferGeometry()
     geometry.setAttribute('position', new Float32BufferAttribute(positions, 3))
@@ -207,23 +328,49 @@ function fitOut(scene: Scene, atlas: Texture) {
   const shutter = new Mesh(new PlaneGeometry(150, 148), new MeshBasicMaterial({ map: atlas }))
   shutter.position.set(door, 74, -3)
   scene.add(shutter)
-  const sign = canvasTexture(512, (ctx) => {
-    ctx.fillStyle = '#0b201e'
-    ctx.fillRect(0, 0, 512, 512)
-    ctx.scale(1, 2)
-    ctx.fillStyle = '#bcf5c0'
-    ctx.textAlign = 'center'
-    ctx.font = 'bold 59px sans-serif'
-    ctx.fillText('SupplyChainX', 256, 184)
-    ctx.lineWidth = 5
-    ctx.strokeStyle = '#bcf5c0'
-    ctx.stroke(
-      new Path2D('M256 27 L297 48 V94 L256 117 L215 94 V48 Z M215 48 L256 71 L297 48 M256 71 V117 M236 38 L277 60'),
-    )
+  const gates = buildings.map(({ x, half, height: h, eye, accent }, index) => {
+    const leaves = (index ? [-1, 1] : []).map((side) => {
+      const geometry = new PlaneGeometry(half, h)
+      geometry.translate(side < 0 ? half / 2 : -half / 2, h / 2, 0)
+      const u = x + (side < 0 ? -half : 0)
+      const uv = geometry.getAttribute('uv')
+      for (let i = 0; i < 4; i++) uv.setXY(i, (u + (i % 2) * half) / width, 1 - (ground - (i < 2 ? h : 0)) / height)
+      const leaf = new Mesh(geometry, new MeshBasicMaterial({ map: atlas, side: DoubleSide }))
+      leaf.position.set(x + side * half, 0, -1)
+      scene.add(leaf)
+      return leaf
+    })
+    const sign = canvasTexture(512, (ctx) => {
+      ctx.fillStyle = '#0b201e'
+      ctx.fillRect(0, 0, 512, 512)
+      ctx.scale(1, 2)
+      ctx.fillStyle = accent
+      ctx.textAlign = 'center'
+      ctx.font = 'bold 59px sans-serif'
+      ctx.fillText(demos[index].name, 256, 184)
+      ctx.lineWidth = 5
+      ctx.strokeStyle = accent
+      ctx.stroke(
+        new Path2D(
+          index === 1
+            ? 'M190 60 L256 29 L322 60 L256 90 Z M212 72 V97 Q256 130 300 97 V72 M322 60 V105'
+            : index === 2
+              ? 'M207 50 H305 V116 H207 Z M238 50 V33 H274 V50 M207 73 L241 84 H271 L305 73 M249 77 H263 V91 H249 Z'
+              : 'M256 27 L297 48 V94 L256 117 L215 94 V48 Z M215 48 L256 71 L297 48 M256 71 V117 M236 38 L277 60',
+        ),
+      )
+    })
+    const screen = new Mesh(new PlaneGeometry(142, 70), new MeshBasicMaterial({ map: sign }))
+    screen.position.set(x, eye, -473)
+    scene.add(screen)
+    return (amount: number) => {
+      leaves.forEach((leaf, i) => {
+        const side = i ? 1 : -1
+        if (index === 1) leaf.rotation.y = (-side * amount * Math.PI) / 2
+        else leaf.position.x = x + side * half * (1 + amount)
+      })
+    }
   })
-  const screen = new Mesh(new PlaneGeometry(142, 70), new MeshBasicMaterial({ map: sign }))
-  screen.position.set(205, 71, -473)
-  scene.add(screen)
   const glow = canvasTexture(128, (ctx) => {
     const gradient = ctx.createRadialGradient(64, 64, 0, 64, 64, 64)
     gradient.addColorStop(0, '#fff')
@@ -245,7 +392,16 @@ function fitOut(scene: Scene, atlas: Texture) {
     lamp(205, 170, -20 - i * 79, 197, 78, '#ffce84', 0.46)
     lamp(205, 1, -32 - i * 79, 185, 28, '#ffcc71', 0.22)
   }
-  return (amount: number) => {
+  for (const x of [477, 559, 647, 732, 818]) lamp(x, 111, 27, 65, 81, '#ffb249', 0.5)
+  for (const x of [1077, 1201]) lamp(x, 108, 24, 70, 85, '#98ffdb', 0.5)
+  for (let i = 0; i < 6; i++) {
+    lamp(647, 118, -18 - i * 75, 80, 90, '#ffb054', 0.54)
+    lamp(1139, 143, -18 - i * 75, 154, 60, '#77d9ff', 0.37)
+    for (const side of [-1, 1]) lamp(1139 + side * 96, 60, -36 - i * 75, 68, 46, '#79f4fa', 0.22)
+  }
+  return (amount: number, index = 0) => {
+    gates.forEach((open, j) => open(j === index ? amount : 0))
+    if (index) amount = 0
     // Roll the visible slats up into the lintel, keeping each slat the same height.
     shutter.scale.y = 1 - amount
     shutter.position.y = 74 + amount * 74
@@ -309,7 +465,7 @@ function phase(time: number, start: number, end: number) {
   return t * t * (3 - 2 * t)
 }
 
-export function createWarehouse(image: HTMLImageElement) {
+export function createStreet(image: HTMLImageElement) {
   const renderer = new WebGLRenderer({ antialias: true, alpha: false })
   const canvas = renderer.domElement
   canvas.setAttribute('aria-hidden', 'true')
@@ -345,7 +501,9 @@ export function createWarehouse(image: HTMLImageElement) {
   }
 
   // Expand from the exact on-page framing, then dolly down the warehouse aisle.
-  function enter(rect: DOMRect, clip: DOMRect, finish: () => void) {
+  function enter(index: number, rect: DOMRect, clip: DOMRect, finish: () => void) {
+    const { x: target, eye, height: opening } = buildings[index]
+    const angle = [297, 206, -234][index]
     const w = innerWidth,
       h = innerHeight,
       scale = rect.width / width
@@ -362,11 +520,11 @@ export function createWarehouse(image: HTMLImageElement) {
         approach = phase(t, 0.04, 1.36)
       const walk = phase(t, 0.02, 2.22),
         inside = phase(t, 1.18, 3.18)
-      const x = mix(530, 502, approach) - 297 * phase(t, 1, 2.25)
+      const x = mix(530, target + angle, approach) - angle * phase(t, 1, 2.16)
       const z = mix(1100, 413, approach) - 698 * inside
-      const y = mix(115, 153, approach) - 82 * phase(t, 1, 2.27)
+      const y = mix(115, index ? 178 : 153, approach) - ((index ? 178 : 153) - eye) * phase(t, 1, 2.13)
       camera.position.set(x, y, z)
-      camera.rotation.y = Math.atan2(x - door, Math.max(100, z)) * approach
+      camera.rotation.y = Math.atan2(x - target, Math.max(100, z)) * approach
       const framedFov = (2 * Math.atan(Math.max(0.47, (0.51 * h) / w)) * 180) / Math.PI
       camera.fov = mix(initialFov, framedFov, approach) - 5 * inside
       camera.setViewOffset(w, h, offsetX * scale * (1 - approach), offsetY * scale * (1 - approach), w, h)
@@ -375,11 +533,14 @@ export function createWarehouse(image: HTMLImageElement) {
       )
       canvas.style.clipPath = expand === 1 ? 'none' : 'inset(' + inset.join(' ') + ' round ' + (1 - expand) * 18 + 'px)'
       canvas.style.opacity = String(1 - phase(t, 2.97, 3.29))
-      lift(phase(t, 0.4, 1.42))
+      lift(phase(t, 0.4, 1.16), index)
       const step = Math.sin(walk * 65)
+      const size = mix(105, Math.min(105, opening * 0.77), phase(t, 0, 1.07))
+      walker.scale.setScalar(size)
       walker.position.set(
-        mix(278, 205, phase(t, 0, 1.18)) + 48 * phase(t, 1.45, 2.24),
-        52 + Math.abs(step) * 3,
+        mix(target + ((530 - target) * 240) / 1100, target, phase(t, 0, 1.12)) +
+          (index ? 25 : 48) * phase(t, 1.45, 2.24),
+        size / 2 + Math.abs(step) * 3,
         240 - 485 * walk,
       )
       walker.material.rotation = step * 0.052

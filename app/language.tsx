@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useState } from 'react'
 import { Globe } from 'lucide-react'
+import { demos } from './demo-data'
 import translations from './fr.json'
 
 type Language = 'en' | 'fr'
@@ -27,7 +28,8 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     document.documentElement.lang = language
-    document.title = location.pathname.startsWith('/supplychainx/') ? 'SupplyChainX | Aymen Jebrane' : language === 'fr'
+    const demo = demos.find(item => location.pathname.startsWith(item.path))
+    document.title = demo ? demo.name + ' | Aymen Jebrane' : language === 'fr'
       ? 'Aymen Jebrane | Développeur full-stack'
       : 'Aymen Jebrane | Full-Stack Developer'
   }, [language])

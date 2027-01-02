@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type RefObject } from 'react'
 import Image from 'next/image'
 import { ChevronLeft, ChevronRight, List, Map } from 'lucide-react'
 import { useLanguage } from './language'
+import { demos } from './demo-data'
 import './street.css'
 
 // Door positions in the panoramic street illustration, as percentages.
@@ -23,13 +24,17 @@ type StreetProps = {
   names: string[]
   active: number
   select: (index: number) => void
-  enterWarehouse: RefObject<(() => boolean) | null>
+  enterBuilding: RefObject<((index: number) => boolean) | null>
 }
 
-export default function Street({ names, active, select, enterWarehouse }: StreetProps) {
+export default function Street({ names, active, select, enterBuilding }: StreetProps) {
   const { fr } = useLanguage()
   const viewport = useRef<HTMLDivElement>(null)
   const [left, setLeft] = useState(false)
+  const activeProject = useRef(active)
+  useEffect(() => {
+    activeProject.current = active
+  }, [active])
   const entrance = useRef<HTMLDialogElement>(null)
   const illustration = useRef<HTMLImageElement>(null)
 
@@ -39,12 +44,13 @@ export default function Street({ names, active, select, enterWarehouse }: Street
     const image = illustration.current!
     const dialog = entrance.current!
     let disposed = false
-    let model: ReturnType<typeof import('./warehouse').createWarehouse> | undefined
+    let model: ReturnType<typeof import('./street-model').createStreet> | undefined
     let cancel: (() => void) | undefined
     let timeout = 0
-    let pending = false
+    let pending: number | null = null
+    let destination = 0
     function reset() {
-      pending = false
+      pending = null
       cancel?.()
       clearTimeout(timeout)
       if (dialog.open) dialog.close()
@@ -56,55 +62,61 @@ export default function Street({ names, active, select, enterWarehouse }: Street
       model.rest()
     }
     function finish() {
-      pending = false
+      pending = null
       clearTimeout(timeout)
-      window.location.assign('/supplychainx/')
+      if (destination !== activeProject.current) return
+      window.location.assign(demos[destination].path)
     }
-    function start() {
+    function start(index: number) {
       if (motion.matches || !dialog.showModal || dialog.open) return false
+      destination = index
       // Give a cold cache a short head start, then let the visitor straight through.
       if (!model) {
-        if (!pending) timeout = window.setTimeout(finish, 1600)
-        pending = true
+        if (pending === null) timeout = window.setTimeout(finish, 1600)
+        pending = index
         return true
       }
-      pending = false
+      pending = null
       clearTimeout(timeout)
       const {canvas} = model
       const bounds = windowEl.getBoundingClientRect()
       if (bounds.top < 0 || bounds.bottom > innerHeight) {
         windowEl.scrollIntoView({block:'center',behavior:'instant'})
       }
-      windowEl.scrollTo({left:0,behavior:'instant'})
+      windowEl.scrollTo({left:windowEl.scrollWidth * doors[index] / 100 - windowEl.clientWidth / 2,behavior:'instant'})
       const clip = windowEl.getBoundingClientRect()
       if (clip.width === 0) return false
       dialog.append(canvas)
       dialog.showModal()
       timeout = window.setTimeout(finish, 4500)
-      cancel = model.enter(image.getBoundingClientRect(),clip,finish)
+      cancel = model.enter(index,image.getBoundingClientRect(),clip,finish)
       return true
     }
     async function load() {
-      enterWarehouse.current = start
+      enterBuilding.current = start
       try {
-        const [{ createWarehouse }] = await Promise.all([import('./warehouse'), image.decode()])
+        const [{ createStreet }] = await Promise.all([import('./street-model'), image.decode()])
         if (disposed) return
-        model = createWarehouse(image)
+        model = createStreet(image)
         model.rest()
         image.after(model.canvas)
         model.canvas.addEventListener('webglcontextlost', () => {
-          enterWarehouse.current = null
+          enterBuilding.current = null
           if (dialog.open) finish()
           model?.canvas.remove()
         })
       } catch {
         // The original illustration and native demo link work without WebGL.
         if (disposed) return
-        enterWarehouse.current = null
+        enterBuilding.current = null
         model?.dispose()
         model = undefined
       }
-      if (pending && (!model || !start())) finish()
+      if (pending !== null && pending !== activeProject.current) {
+        clearTimeout(timeout)
+        pending = null
+      }
+      if (pending !== null && (!model || !start(pending))) finish()
     }
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return
@@ -119,11 +131,11 @@ export default function Street({ names, active, select, enterWarehouse }: Street
       observer.disconnect()
       dialog.removeEventListener('cancel',reset)
       window.removeEventListener('pagehide',reset)
-      enterWarehouse.current = null
+      enterBuilding.current = null
       reset()
       model?.dispose()
     }
-  }, [enterWarehouse])
+  }, [enterBuilding])
 
   useEffect(() => {
     const scene = viewport.current!
@@ -170,8 +182,8 @@ export default function Street({ names, active, select, enterWarehouse }: Street
           </div>
         </div>
       </div>
-      <dialog className="warehouseEntrance" ref={entrance} aria-label={fr ? 'Entrée de SupplyChainX' : 'Entering SupplyChainX'}>
-        <a href="/supplychainx/">{fr ? 'Passer' : 'Skip'} <ChevronRight size={16}/></a>
+      <dialog className="buildingEntrance" ref={entrance} aria-label={(fr ? 'Entrée de ' : 'Entering ') + names[active]}>
+        <a href={demos[active]?.path}>{fr ? 'Passer' : 'Skip'} <ChevronRight size={16}/></a>
       </dialog>
       <div className="streetGuide">
         <button aria-label={fr ? 'Projet précédent' : 'Previous project'} onClick={() => travel(active - 1)}><ChevronLeft/></button>

@@ -1,20 +1,13 @@
 'use client'
 import { useLanguage } from './language'
 
-import { useRef, useState } from 'react'
+import { demos, days } from './demo-data'
+import { useEffect, useRef, useState } from 'react'
 import { Bookmark, Boxes, BriefcaseBusiness, CalendarDays, CodeXml, Glasses, GraduationCap, ShoppingBag } from 'lucide-react'
 import Street, { BrowseMode } from './street'
 import { Inventory, Store } from './samples'
 
 const github = 'https://github.com/kirito554jbr'
-
-const days = [
-  ['Mon', 'Algorithms', 'Room 12', 'Web development', 'Lab 3'],
-  ['Tue', 'Databases', 'Lab 2', 'Networks', 'Room 18'],
-  ['Wed', 'Software design', 'Room 14', 'Java', 'Lab 1'],
-  ['Thu', 'Mathematics', 'Room 8', 'Databases', 'Lab 2'],
-  ['Fri', 'Web development', 'Lab 3', 'Algorithms', 'Room 12'],
-]
 
 function Campus() {
   const { t } = useLanguage()
@@ -114,7 +107,12 @@ export default function Projects() {
   const { t } = useLanguage()
   const [active, setActive] = useState(0)
   const [street, setStreet] = useState(true)
-  const enterWarehouse = useRef<(() => boolean) | null>(null)
+  const enterBuilding = useRef<((index: number) => boolean) | null>(null)
+  useEffect(() => {
+    const project = new URLSearchParams(location.search).get('project')
+    const index = demos.findIndex(demo => demo.name === project)
+    if (index >= 0) setActive(index)
+  }, [])
   const tabs = useRef<HTMLDivElement>(null)
   return (
     <section id="projects" className="wrap work">
@@ -123,7 +121,7 @@ export default function Projects() {
         <BrowseMode street={street} change={setStreet}/>
         <a href={github + '?tab=repositories'}>{t("All repositories")}</a>
       </div>
-      {street && <Street names={projects.map(project => project.name)} active={active} select={setActive} enterWarehouse={enterWarehouse}/>}
+      {street && <Street names={projects.map(project => project.name)} active={active} select={setActive} enterBuilding={enterBuilding}/>}
       <div className={street ? 'showcase streetView' : 'showcase'}>
         {!street && <div className="projectList" ref={tabs} role="tablist" aria-label={t("Projects")} aria-orientation="vertical">
           {projects.map(({name, icon: Icon, stack}, index) => (
@@ -155,9 +153,9 @@ export default function Projects() {
               {street && <div aria-live="polite"><h3 className="ts-title">{name}</h3><small>{stack}</small></div>}
               <p>{t(description)}</p>
               <div className="sources">
-                {name === 'SupplyChainX' && <a className="demoLink" href="/supplychainx/" onClick={event => {
+                {demos[index] && <a className="demoLink" href={demos[index].path} onClick={event => {
                   if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.button !== 0) return
-                  if (enterWarehouse.current?.()) event.preventDefault()
+                  if (enterBuilding.current?.(index)) event.preventDefault()
                 }}>{t("Try the demo")}</a>}
                 {Object.entries(sources).map(([label, repo]) =>
                   <a href={github + '/' + repo} key={repo} target="_blank" rel="noopener noreferrer">

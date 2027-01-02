@@ -1,0 +1,141 @@
+.projectDemo {
+  --accent:#ffda95;
+  --tint:#34291d;
+  --line:#ffffff23;
+  --space:clamp(20px,3vw,38px);
+  max-width:1080px;
+  min-height:100svh;
+  padding-bottom:70px;
+}
+.projectDemo[data-project=JobFinder] { --accent:#81e5eb; --tint:#183236 }
+.projectDemo nav a,.projectDemo button,.demoMeta,.projectDemo h2,.studentRow,.registerTotal,.jobTabs,.jobSearch,.jobActions,.jobSearch label,.jobIdentity,.jobTracking,.lessons span,.lessons small {
+  display:flex;
+  align-items:center;
+  gap:9px;
+}
+.projectDemo nav a { min-height:44px }
+.projectDemo .language { margin-right:0 }
+.projectDemo header { position:relative; isolation:isolate; padding:32px 0 28px }
+.projectDemo header::after {
+  content:"";
+  position:absolute;
+  width:410px;
+  max-width:45%;
+  top:-8px;
+  bottom:0;
+  right:0;
+  background:url(/project-street.webp) calc(50% + 185px) 58% / 924px 308px no-repeat;
+  mask-image:linear-gradient(transparent,#000 25%,#000 76%, transparent),linear-gradient(90deg,transparent,#000 33%,#000 67%,transparent);
+  mask-composite:intersect;
+  z-index:-1;
+}
+.projectDemo[data-project=JobFinder] header::after { background-position:calc(50% - 22px) 52% }
+.projectDemo h1 { font-size:clamp(56px,8.2vw,108px); line-height:1 }
+.projectDemo header p { color:#cfd8d2; font-size:clamp(17px,1.5vw,21px); margin-top:12px; max-width:min(47ch,57%) }
+.demoMeta,.studentRow,.registerTotal { justify-content:space-between }
+.demoMeta { font-size:14px; margin:12px 0; color:var(--muted) }
+.demoMeta button { color:var(--accent); min-height:44px; flex:none; padding:0 }
+.demoBoard { background:#17201d; border:1px solid #ffffff29; border-radius:22px; overflow:hidden }
+.demoBoard button { min-height:42px; justify-content:center; font-size:15px; font-weight:600 }
+.demoBoard button:hover:not(:disabled) { color:white; background-color:#ffffff15 }
+.demoBoard h2 { letter-spacing:-.03em; font-size:clamp(20px,2vw,26px) }
+.demoBoard h2 svg { color:var(--accent) }
+.demoBoard p,.demoBoard small { color:var(--muted) }
+.demoBoard button:disabled { cursor:default; opacity:.6 }
+.demoAbout { display:grid; grid-template-columns:2fr 3fr; gap:28px; border-top:1px solid var(--line); margin-top:60px; padding-top:40px }
+.demoAbout h2.ts-title { font-size:clamp(32px,3vw,45px) }
+.demoAbout small { color:var(--accent) }
+.demoAbout p { font-size:17px; color:#d4dcd6; margin-bottom:14px }
+.registerLayout { display:grid; grid-template-columns:42% 1fr }
+.classSchedule,.classRoster { padding:var(--space); min-width:0 }
+.classSchedule { background:linear-gradient(140deg,#423425,#29221d); display:flex; flex-direction:column }
+.dayPicker { display:flex; margin:20px 0; gap:5px }
+.dayPicker button { flex:1; padding:0; border-radius:9px; color:#e8dcc8 }
+.dayPicker button[aria-pressed=true],.demoBoard .primaryAction { background:var(--accent); color:var(--ink) }
+.demoBoard .primaryAction:hover:not(:disabled),.dayPicker button[aria-pressed=true]:hover:not(:disabled) { background:#fff; color:var(--ink) }
+.lessons { display:grid; gap:10px }
+.demoBoard .lessons button { display:block; padding:16px; background:#0a0b091c; border:1px solid #ffffff35; border-radius:12px; position:relative; text-align:left }
+.lessons button[aria-pressed=true] { border-color:var(--accent); background:#ffce7b13 }
+.lessons time,.lessons small,.weekTotal { color:var(--accent); font-variant-numeric:tabular-nums }
+.lessons small { position:absolute; top:16px; right:14px; gap:4px }
+.lessons b { display:block; font-size:19px; margin-block:3px }
+.lessons span { color:#e1d9cc; font-size:14px; font-weight:500; gap:5px }
+.weekTotal { margin-top:auto; padding-top:26px; font-size:14px }
+.weekTotal progress { display:block; width:100%; height:6px; margin-bottom:9px; border:0; border-radius:5px; overflow:hidden; accent-color:var(--accent); background:#ffffff1c }
+.weekTotal progress::-webkit-progress-bar { background:#ffffff1c }
+.weekTotal progress::-webkit-progress-value { background:var(--accent) }
+.classRoster p { margin:4px 0 14px }
+.studentRow { padding:8px 0; border-top:1px solid var(--line) }
+.studentRow b { font-weight:500 }
+.studentRow button { min-width:112px; border-radius:9px; color:var(--mint); background:#243d30 }
+.studentRow button[aria-pressed=true] { color:#ffbca8; background:#4d2c26 }
+.registerTotal { padding-top:20px; border-top:1px solid var(--line); font-weight:600 }
+.primaryAction { padding:0 15px; border-radius:24px }
+.jobTabs { padding:0 var(--space); gap:clamp(12px,3vw,38px); border-bottom:1px solid var(--line) }
+.jobTabs button { border-bottom:2px solid transparent; padding:18px 0; color:var(--muted) }
+.jobTabs button[aria-pressed=true] { color:var(--accent); border-color:currentColor }
+.jobTabs span { font-size:12px; background:#ffffff12; border-radius:30px; padding:0 7px }
+.jobSearch { padding:20px var(--space); gap:12px; background:var(--tint) }
+.jobSearch label,.jobTracking input,.jobTracking select { padding:0 14px; background:#101917; border:1px solid #ffffff33; border-radius:10px; color:var(--accent) }
+.jobSearch label:first-child { flex:1 }
+.jobSearch label:focus-within { border-color:var(--accent) }
+.jobSearch label:last-child { width:30% }
+.demoBoard input,.demoBoard select { font:inherit; min-height:44px; min-width:0; color:#f4f7f5; color-scheme:dark }
+.demoBoard input::placeholder { color:#a7b7b5 }
+.jobSearch input,.jobSearch select { width:100%; border:0; background:transparent; outline-offset:0 }
+.demoBoard select { cursor:pointer }
+.demoBoard option { background:#15201c }
+.jobRow { display:grid; grid-template-columns:1.15fr 1fr auto; align-items:center; gap:16px; margin-inline:var(--space); padding:22px 0 }
+.jobRow+.jobRow { border-top:1px solid var(--line) }
+.jobIdentity { gap:15px }
+.jobIdentity span { display:grid; place-items:center; flex:none; width:46px; height:46px; background:#254543; color:var(--accent); border-radius:12px; font-size:24px; font-weight:700 }
+.jobIdentity h2 { font-size:18px; line-height:1.25 }
+.jobIdentity p { margin-top:3px; font-size:14px }
+.jobActions button,.jobTracking button { border:1px solid #ffffff32; border-radius:25px; color:var(--accent); min-width:42px }
+.jobActions .trackJob { background:#20393a; min-width:126px; padding:0 12px; border-color:transparent }
+.jobTracking { grid-column:2/-1; min-width:0 }
+.jobTracking input { flex:1; width:0 }
+.noJobs { display:grid; justify-items:center; gap:15px; padding:55px 20px; text-align:center }
+.noJobs button { color:var(--accent); text-decoration:underline }
+@media(max-width:900px) {
+  .jobRow { grid-template-columns:1fr auto; gap:10px }
+  .jobRow small { grid-column:1 }
+  .jobActions { grid-column:2; grid-row:1/3 }
+  .jobTracking { grid-column:1/-1 }
+  .registerLayout { grid-template-columns:45% 1fr }
+}
+@media(max-width:720px) {
+  .projectDemo { width:92%; --space:18px }
+  .projectDemo header { padding:16px 0 12px }
+  .projectDemo header::after { top:-18px; bottom:auto; height:100px; width:38%; opacity:.68; background-size:530px auto; background-position:calc(50% + 108px) 45% }
+  .projectDemo[data-project=JobFinder] header::after { background-position:calc(50% - 12px) 40% }
+  .projectDemo h1 { font-size:clamp(40px,11vw,68px) }
+  .projectDemo header p { max-width:100%; margin-top:20px }
+  .demoMeta { font-size:12px; line-height:1.35 }
+  .registerLayout,.demoAbout { grid-template-columns:1fr }
+  .lessons { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .demoBoard .lessons button { padding:10px }
+  .lessons b { font-size:16px; overflow-wrap:anywhere }
+  .lessons small { top:10px; right:9px; font-size:12px }
+  .dayPicker { margin:10px 0 14px }
+  .weekTotal { padding-top:16px }
+  .registerTotal { font-size:14px; flex-wrap:wrap }
+  .jobRow { grid-template-columns:1fr }
+  .jobActions { grid-column:1; grid-row:auto; justify-content:space-between }
+  .jobSearch { flex-direction:column; align-items:stretch }
+  .jobSearch label:last-child { width:100% }
+  .jobTracking { display:grid; grid-template-columns:1fr auto }
+  .jobTracking input { grid-area:2/1/3/3; width:100% }
+  .jobTracking select { width:100% }
+  .jobTabs { justify-content:space-between; gap:3px; padding:0 10px }
+  .jobTabs button { font-size:13px; gap:4px; flex-wrap:wrap; padding:12px 0 }
+  .jobTabs span { padding:0 4px }
+}
+@media(max-width:375px) {
+  .projectDemo { --space:14px }
+  .projectDemo header::after { width:32%; background-size:460px auto; background-position:calc(50% + 94px) 48% }
+  .lessons { grid-template-columns:1fr }
+  .demoBoard .lessons button { padding:8px 12px }
+  .lessons b { margin:0 }
+  .lessons small { top:8px }
+}

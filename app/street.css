@@ -121,8 +121,8 @@
   pointer-events:none;
   z-index:-1;
 }
-html:has(.warehouseEntrance[open]) { overflow:hidden }
-.warehouseEntrance {
+html:has(.buildingEntrance[open]) { overflow:hidden }
+.buildingEntrance {
   position:fixed;
   inset:0;
   width:100%;
@@ -134,9 +134,9 @@ html:has(.warehouseEntrance[open]) { overflow:hidden }
   overflow:hidden;
   background:transparent;
 }
-.warehouseEntrance::backdrop { background:transparent }
-.warehouseEntrance canvas { display:block; width:100%; height:100% }
-.warehouseEntrance a {
+.buildingEntrance::backdrop { background:transparent }
+.buildingEntrance canvas { display:block; width:100%; height:100% }
+.buildingEntrance a {
   position:absolute;
   display:flex;
   align-items:center;
@@ -152,6 +152,6 @@ html:has(.warehouseEntrance[open]) { overflow:hidden }
   border-radius:28px;
 }
 @media(prefers-reduced-motion:no-preference) {
-  .warehouseEntrance[open] { animation:warehouseFade 3.3s both }
-  @keyframes warehouseFade { 0%,25% { background:transparent } 30%,100% { background:var(--ink) } }
+  .buildingEntrance[open] { animation:buildingFade 3.3s both }
+  @keyframes buildingFade { 0%,25% { background:transparent } 30%,100% { background:var(--ink) } }
 }
