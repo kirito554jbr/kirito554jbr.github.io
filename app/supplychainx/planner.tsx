@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Bike, Check, RotateCcw, Truck } from 'lucide-react'
 import { useLanguage } from '../language'
 import { materials } from './materials'
@@ -8,11 +8,6 @@ import { materials } from './materials'
 export default function Planner() {
   const { fr, t } = useLanguage()
   const [batch, setBatch] = useState(10)
-  useEffect(() => {
-    const requested = Number(new URLSearchParams(location.search).get('batch'))
-    if (Number.isInteger(requested) && requested >= 1 && requested <= 20) setBatch(requested)
-  }, [])
-
   const [stock, setStock] = useState(() => materials.map(m => m.stock))
   const [lastOrder, setLastOrder] = useState<number[]>([])
   const lines = materials.map((item, i) => {

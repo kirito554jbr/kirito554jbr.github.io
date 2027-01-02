@@ -6,7 +6,6 @@ import Image from 'next/image'
 import { Download, Mail } from 'lucide-react'
 import Menu from './menu'
 import Projects from './projects'
-import Journey from './journey'
 
 const email = 'aymen.jerbane05@gmail.com'
 const cv = '/AYMEN_JEBRANE_CV.pdf'
@@ -42,7 +41,6 @@ export default function Portfolio() {
             <a href={'mailto:' + email}><Mail size={18}/> {t("Email me")}</a>
           </div>
         </section>
-        <Journey/>
         <Projects/>
         <section className="wrap split" id="experience">
           <div className="career">
@@ -75,7 +73,7 @@ export default function Portfolio() {
             <article>
               <small>{t("2023 to 2024")}</small>
               <h3>ACT School</h3>
-              <p>{t("Theatre, public speaking and group activities focused on listening and teamwork.")}</p>
+              <p>{t("Communication and teamwork training.")}</p>
             </article>
             <article>
               <small>{t("2022 to 2023")}</small>
@@ -105,3 +103,8 @@ export default function Portfolio() {
     </>
   )
 }
+
+
+
+
+
